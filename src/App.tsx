@@ -4,9 +4,23 @@ import { supabase } from "./lib/supabase";
 type Entry = {
   email: string;
   user_type: "local" | "explorer";
+  heard_from: "poster" | "word_of_mouth" | "social_media" | null;
 };
 
 const PASSWORD = import.meta.env.VITE_DASHBOARD_PASSWORD;
+
+function formatHeardFrom(value: Entry["heard_from"]) {
+  switch (value) {
+    case "poster":
+      return "Poster";
+    case "word_of_mouth":
+      return "Word of Mouth";
+    case "social_media":
+      return "Social Media";
+    default:
+      return "—";
+  }
+}
 
 export default function App() {
   const [authed, setAuthed] = useState(false);
@@ -32,9 +46,10 @@ export default function App() {
 
     async function loadData() {
       setLoading(true);
+
       const { data, error } = await supabase
         .from("waitlist")
-        .select("email, user_type")
+        .select("email, user_type, heard_from")
         .order("created_at", { ascending: false });
 
       if (cancelled) return;
@@ -42,6 +57,7 @@ export default function App() {
       if (!error && data) {
         setData(data as Entry[]);
       }
+
       setLoading(false);
     }
 
@@ -54,11 +70,18 @@ export default function App() {
 
   const locals = data.filter((d) => d.user_type === "local").length;
   const explorers = data.filter((d) => d.user_type === "explorer").length;
+  const poster = data.filter((d) => d.heard_from === "poster").length;
+  const wordOfMouth = data.filter(
+    (d) => d.heard_from === "word_of_mouth",
+  ).length;
+  const socialMedia = data.filter(
+    (d) => d.heard_from === "social_media",
+  ).length;
 
   function downloadCSV() {
     const rows = [
-      ["Email", "User Type"],
-      ...data.map((d) => [d.email, d.user_type]),
+      ["Email", "User Type", "Heard From"],
+      ...data.map((d) => [d.email, d.user_type, formatHeardFrom(d.heard_from)]),
     ];
     const csv = rows.map((r) => r.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -94,11 +117,9 @@ export default function App() {
     );
   }
 
-  // Top-level wrappers
   return (
     <div className="page">
       <div className="container">
-        {/* Header */}
         <div className="header">
           <h1 className="title">Koffee Waitlist</h1>
           <button onClick={downloadCSV} className="button">
@@ -106,7 +127,6 @@ export default function App() {
           </button>
         </div>
 
-        {/* Stats */}
         <div className="stats">
           <div className="stat-card">
             <span className="stat-number">{data.length}</span>
@@ -114,15 +134,33 @@ export default function App() {
           </div>
           <div className="stat-card">
             <span className="stat-number">{locals}</span>
-            <span className="stat-label"> Local</span>
+            <span className="stat-label">Local</span>
           </div>
           <div className="stat-card">
             <span className="stat-number">{explorers}</span>
-            <span className="stat-label"> Cultural Explorer</span>
+            <span className="stat-label">Cultural Explorer</span>
           </div>
         </div>
 
-        {/* Table */}
+        <div className="section-header">
+          <h2 className="section-title">Heard From</h2>
+        </div>
+
+        <div className="stats">
+          <div className="stat-card">
+            <span className="stat-number">{poster}</span>
+            <span className="stat-label">Flyer</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-number">{wordOfMouth}</span>
+            <span className="stat-label">Word of Mouth</span>
+          </div>
+          <div className="stat-card">
+            <span className="stat-number">{socialMedia}</span>
+            <span className="stat-label">Social Media</span>
+          </div>
+        </div>
+
         {loading ? (
           <p className="loading-text">Loading...</p>
         ) : (
@@ -133,26 +171,28 @@ export default function App() {
                   <th className="th">#</th>
                   <th className="th">Email</th>
                   <th className="th">Type</th>
+                  <th className="th">Heard From</th>
                 </tr>
               </thead>
               <tbody>
                 {data.map((row, i) => (
                   <tr
-                    key={row.email}
+                    key={`${row.email}-${i}`}
                     className={i % 2 === 0 ? "row-even" : "row-odd"}
                   >
                     <td className="td">{i + 1}</td>
                     <td className="td">{row.email}</td>
                     <td className="td">
                       {row.user_type === "local"
-                        ? " Local"
-                        : " Cultural Explorer"}
+                        ? "Local"
+                        : "Cultural Explorer"}
                     </td>
+                    <td className="td">{formatHeardFrom(row.heard_from)}</td>
                   </tr>
                 ))}
                 {data.length === 0 && (
                   <tr>
-                    <td colSpan={3} className="td empty-row">
+                    <td colSpan={4} className="td empty-row">
                       No signups yet.
                     </td>
                   </tr>

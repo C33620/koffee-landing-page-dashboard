@@ -185,3 +185,30 @@ body {
   text-align: center;
   padding: 24px 0;
 }
+
+.section-header {
+  margin-top: -8px;
+  margin-bottom: -8px;
+}
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #261d0d;
+  letter-spacing: 0.02em;
+}
+
+.table-wrapper {
+  background: #fff;
+  border-radius: 14px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+  -webkit-overflow-scrolling: touch;
+}
+
+.table {
+  width: 100%;
+  min-width: 640px;
+  border-collapse: collapse;
+}
