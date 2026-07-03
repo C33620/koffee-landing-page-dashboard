@@ -31,6 +31,6 @@ This component transforms the project from a static landing page into a **data-i
 
 ### 🔗 Architecture Insight
 
-- Landing Page → captures user interest
+- [Landing Page](https://koffekyoto.vercel.app/) → captures user interest
 - Supabase / backend layer → stores leads
 - Dashboard → visualizes acquisition and interest data
