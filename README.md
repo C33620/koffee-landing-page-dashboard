@@ -2,7 +2,7 @@
 
 ### 🎯 Purpose
 
-The dashboard was built to capture and analyze early engagement from the [**Koffe**]() landing page, allowing us to understand:
+The dashboard was built to capture and analyze early engagement from the [**Koffee**](https://koffekyoto.vercel.app/) landing page, allowing us to understand:
 
 - number of users joining the waitlist
 - how users discovered the product
